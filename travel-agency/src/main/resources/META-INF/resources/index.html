@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mundo Viagens</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.7/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
+    <style>
+        :root {
+            --bg: #f4f6f8;
+            --surface: #ffffff;
+            --border: #e2e6ea;
+            --text: #1d2530;
+            --muted: #6b7684;
+            --accent: #0b7a75;
+            --accent-text: #ffffff;
+            --agent-bubble: #ffffff;
+            --chip: #e8f3f2;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #12161b;
+                --surface: #1a2027;
+                --border: #2a323c;
+                --text: #e6eaef;
+                --muted: #8d98a6;
+                --accent: #2bb3ab;
+                --accent-text: #0b1214;
+                --agent-bubble: #1f262e;
+                --chip: #1d3331;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 14px 20px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: var(--accent-text);
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        select, textarea, button {
+            font: inherit;
+            color: var(--text);
+        }
+
+        select {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 16px;
+        }
+
+        .messages {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--accent);
+            color: var(--accent-text);
+            border-bottom-right-radius: 4px;
+            white-space: pre-wrap;
+        }
+
+        .message.agent {
+            align-self: flex-start;
+            background: var(--agent-bubble);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.agent > :first-child {
+            margin-top: 0;
+        }
+
+        .message.agent > :last-child {
+            margin-bottom: 0;
+        }
+
+        .message.error {
+            border-color: #d64545;
+            color: #d64545;
+        }
+
+        .typing {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px 0;
+        }
+
+        .typing span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--muted);
+            animation: blink 1.2s infinite ease-in-out;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+            0%, 80%, 100% {
+                opacity: 0.25;
+            }
+            40% {
+                opacity: 1;
+            }
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            margin-top: 8vh;
+        }
+
+        .empty h2 {
+            color: var(--text);
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .suggestions button {
+            border: 1px solid var(--border);
+            background: var(--chip);
+            border-radius: 999px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 12px 16px;
+        }
+
+        form {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        textarea {
+            flex: 1;
+            resize: none;
+            height: 44px;
+            max-height: 160px;
+            padding: 11px 14px;
+            line-height: 20px;
+            overflow-y: hidden;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        form button {
+            height: 44px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--accent);
+            color: var(--accent-text);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        form button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <div class="brand-logo">✈</div>
+        <h1>Mundo Viagens</h1>
+    </div>
+    <label class="user">
+        Logado como
+        <select id="user">
+            <option>John Doe</option>
+            <option>Jane Smith</option>
+            <option>Peter Jones</option>
+        </select>
+    </label>
+</header>
+
+<main id="scroll">
+    <div class="messages" id="messages"></div>
+</main>
+
+<footer>
+    <form id="form">
+        <textarea id="input" rows="1" placeholder="Pergunte sobre pacotes ou reservas..."></textarea>
+        <button type="submit" id="send">Enviar</button>
+    </form>
+</footer>
+
+<script>
+    const suggestions = [
+        "Quais pacotes de aventura vocês oferecem?",
+        "Quais são os detalhes da reserva 12345?",
+        "Quero cancelar a reserva 12345."
+    ];
+
+    const messagesEl = document.getElementById("messages");
+    const scrollEl = document.getElementById("scroll");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const sendButton = document.getElementById("send");
+    const userSelect = document.getElementById("user");
+    const conversations = {};
+    let busy = false;
+
+    function history() {
+        const user = userSelect.value;
+        conversations[user] = conversations[user] || [];
+        return conversations[user];
+    }
+
+    function renderMarkdown(text) {
+        if (window.marked && window.DOMPurify) {
+            return DOMPurify.sanitize(marked.parse(text));
+        }
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML.replace(/\n/g, "<br>");
+    }
+
+    function scrollToBottom() {
+        scrollEl.scrollTop = scrollEl.scrollHeight;
+    }
+
+    function createBubble(role) {
+        const bubble = document.createElement("div");
+        bubble.className = "message " + role;
+        messagesEl.appendChild(bubble);
+        return bubble;
+    }
+
+    function fillBubble(bubble, message) {
+        if (message.role === "user") {
+            bubble.textContent = message.text;
+        } else if (message.text === "") {
+            bubble.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+        } else {
+            bubble.innerHTML = renderMarkdown(message.text);
+        }
+        bubble.classList.toggle("error", !!message.error);
+    }
+
+    function renderEmpty() {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = "<h2>Olá, " + userSelect.value.split(" ")[0] + "!</h2>" +
+            "<div>Pergunte sobre nossos pacotes de viagem ou sobre suas reservas.</div>";
+        const chips = document.createElement("div");
+        chips.className = "suggestions";
+        suggestions.forEach(text => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.textContent = text;
+            chip.addEventListener("click", () => send(text));
+            chips.appendChild(chip);
+        });
+        empty.appendChild(chips);
+        messagesEl.appendChild(empty);
+    }
+
+    function renderAll() {
+        messagesEl.innerHTML = "";
+        const messages = history();
+        if (messages.length === 0) {
+            renderEmpty();
+            return;
+        }
+        messages.forEach(message => fillBubble(createBubble(message.role), message));
+        scrollToBottom();
+    }
+
+    function setBusy(value) {
+        busy = value;
+        sendButton.disabled = value;
+        userSelect.disabled = value;
+    }
+
+    async function send(text) {
+        text = text.trim();
+        if (!text || busy) {
+            return;
+        }
+        setBusy(true);
+
+        const messages = history();
+        if (messages.length === 0) {
+            messagesEl.innerHTML = "";
+        }
+        const userMessage = {role: "user", text};
+        const agentMessage = {role: "agent", text: ""};
+        messages.push(userMessage, agentMessage);
+        fillBubble(createBubble("user"), userMessage);
+        const agentBubble = createBubble("agent");
+        fillBubble(agentBubble, agentMessage);
+        scrollToBottom();
+
+        try {
+            const response = await fetch("/travel", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/plain",
+                    "Accept": "text/event-stream",
+                    "X-User-Name": userSelect.value
+                },
+                body: text
+            });
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = "";
+            while (true) {
+                const {done, value} = await reader.read();
+                if (done) {
+                    break;
+                }
+                buffer += decoder.decode(value, {stream: true});
+                const events = buffer.split(/\r?\n\r?\n/);
+                buffer = events.pop();
+                events.forEach(event => {
+                    agentMessage.text += event.split(/\r?\n/)
+                        .filter(line => line.startsWith("data:"))
+                        .map(line => line.slice(5))
+                        .join("\n");
+                });
+                fillBubble(agentBubble, agentMessage);
+                scrollToBottom();
+            }
+            if (agentMessage.text === "") {
+                agentMessage.text = "Não recebi resposta do agente.";
+                agentMessage.error = true;
+            }
+        } catch (error) {
+            agentMessage.text = "Erro ao falar com o agente: " + error.message;
+            agentMessage.error = true;
+        }
+
+        fillBubble(agentBubble, agentMessage);
+        scrollToBottom();
+        setBusy(false);
+        input.focus();
+    }
+
+    function resizeInput() {
+        input.style.height = "";
+        const height = input.scrollHeight + input.offsetHeight - input.clientHeight;
+        input.style.height = Math.min(height, 160) + "px";
+        input.style.overflowY = height > 160 ? "auto" : "hidden";
+    }
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        const text = input.value;
+        input.value = "";
+        resizeInput();
+        send(text);
+    });
+
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            form.requestSubmit();
+        }
+    });
+
+    input.addEventListener("input", () => {
+        resizeInput();
+    });
+
+    userSelect.addEventListener("change", renderAll);
+
+    renderAll();
+    input.focus();
+</script>
+</body>
+</html>

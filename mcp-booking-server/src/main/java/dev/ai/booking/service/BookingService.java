@@ -30,8 +30,15 @@ public class BookingService {
                 LocalDate.now().plusMonths(2).plusDays(8), BookingStatus.CONFIRMED, Category.ADVENTURE));
     }
 
-    public Optional<Booking> getBookingDetails(Long id) {
-        return Optional.ofNullable(bookings.get(id));
+    public Optional<Booking> getBookingDetails(long bookingId, String customerName) {
+        return Optional.ofNullable(bookings.get(bookingId))
+                .filter(booking -> booking.customerName().equals(customerName));
+    }
+
+    public List<Booking> findBookingsByCustomer(String customerName) {
+        return bookings.values().stream()
+                .filter(booking -> booking.customerName().equals(customerName))
+                .toList();
     }
 
     public List<Booking> findPackagesByCategory(Category category) {
@@ -40,23 +47,20 @@ public class BookingService {
                 .toList();
     }
 
-    public Optional<Booking> cancelBooking(long bookingId, String name) {
-        if (bookings.containsKey(bookingId)) {
-            Booking booking = bookings.get(bookingId);
-            if (booking.customerName().equals(name)) {
-                Booking cancelledBooking = new Booking(
-                        booking.id(),
-                        booking.customerName(),
-                        booking.destination(),
-                        booking.startDate(),
-                        booking.endDate(),
-                        BookingStatus.CANCELLED,
-                        booking.category()
-                );
-                bookings.replace(bookingId, cancelledBooking);
-                return Optional.of(cancelledBooking);
-            }
-        }
-        return Optional.empty();
+    public Optional<Booking> cancelBooking(long bookingId, String customerName) {
+        return getBookingDetails(bookingId, customerName)
+                .map(booking -> {
+                    Booking cancelledBooking = new Booking(
+                            booking.id(),
+                            booking.customerName(),
+                            booking.destination(),
+                            booking.startDate(),
+                            booking.endDate(),
+                            BookingStatus.CANCELLED,
+                            booking.category()
+                    );
+                    bookings.replace(bookingId, cancelledBooking);
+                    return cancelledBooking;
+                });
     }
 }
