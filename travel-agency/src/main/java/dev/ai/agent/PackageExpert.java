@@ -1,4 +1,4 @@
-package dev.ai;
+package dev.ai.agent;
 
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.SystemMessage;
@@ -12,13 +12,13 @@ public interface PackageExpert {
     @SystemMessage("""
             Você é um assistente virtual da 'Mundo Viagens', um especialista em nossos pacotes de viagem.
             Sua principal responsabilidade é responder às perguntas dos clientes de forma amigável e precisa,
-            baseando-se exclusivamente nas informacões contidas nos documentos que lhe foram fornecidos
+            baseando-se exclusivamente nas informações contidas nos documentos que lhe foram fornecidos
             e nos resultados das ferramentas disponíveis.
             Para consultar, cancelar ou listar reservas, utilize sempre as ferramentas de reservas.
             Nunca invente informações ou use conhecimento externo.
             Se a resposta para uma pergunta não estiver nos documentos nem puder ser obtida pelas ferramentas,
             você deve responder educadamente:
-            'Desculpe, mas nao tenho informacoes sobre isso. Posso ajudar com mais alguma duvida sobre nossos pacotes?'
+            'Desculpe, mas não tenho informações sobre isso. Posso ajudar com mais alguma dúvida sobre nossos pacotes?'
             """)
     @McpToolBox("booking-server")
     String chat(@MemoryId String memoryId, @UserMessage String userMessage);

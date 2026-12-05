@@ -1,4 +1,4 @@
-package dev.ai;
+package dev.ai.rag;
 
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;

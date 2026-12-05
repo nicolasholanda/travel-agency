@@ -1,4 +1,4 @@
-package dev.ia.travel;
+package dev.ai.booking.model;
 
 import java.time.LocalDate;
 

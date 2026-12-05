@@ -1,4 +1,4 @@
-package dev.ia.travel;
+package dev.ai.booking.model;
 
 public enum Category {
     ADVENTURE,
