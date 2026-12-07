@@ -17,3 +17,13 @@
 * Política de cancelamento: Reembolso de 50% com 30 dias de antecedência.
   I
 * Preço: R$ 12.800,00 por pessoa.
+
+### Pacote Trilha Inca
+
+* Duração: 8 dias e 7 noites.
+
+* Atividades: Trekking pela Trilha Inca, visita a Machu Picchu, passeio pelo Vale Sagrado.
+
+* Política de cancelamento: Reembolso de 70% com 30 dias de antecedência.
+
+* Preço: R$ 7.900,00 por pessoa.
